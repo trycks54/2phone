@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>Pass · AuraKit</title>
+<link rel="stylesheet" href="style.css?v=toolbar1">
+<link rel="stylesheet" href="camera.css?v=toolbar1">
+<body>
+<section id="intro">
+<h1>Pass</h1>
+<p>Open this page in Aura Browser. Launch the same page through your AuraClip link on the other phone.</p>
+<p>For rehearsal, open both views in separate windows of this browser.</p>
+<a href="?demo=left" target="_blank">Camera ↗</a>
+<a href="?demo=right" target="_blank">Home screen ↗</a>
+</section>
+<main hidden id="camera" class="camera" aria-label="Camera">
+  <div id="zoomFrame"><video id="viewfinder" autoplay playsinline webkit-playsinline muted disablepictureinpicture controlslist="nodownload noremoteplayback"></video></div>
+    <canvas id="still" width="900" height="1200" aria-label="Captured photo preview"></canvas>
+    <div id="viewer">
+      <div class="photo-header">
+        <button id="photoBack" class="glass" aria-label="Back to camera"><svg viewBox="0 0 24 24"><path d="m15 4-8 8 8 8" stroke-width="2.7"/></svg></button>
+        <button class="glass" id="photoDate" aria-label="Photo details"><time></time><small></small></button>
+        <div class="glass photo-actions">
+          <button id="photoCopy" aria-label="Copy original photo"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="15" height="14" rx="3"/><path d="M3 15V6a3 3 0 0 1 3-3h11m-11 13 4-4 4 4 3-3 4 4"/><circle cx="16" cy="10" r="1"/></svg></button>
+          <button id="photoMore" aria-label="More options"><svg viewBox="0 0 24 24" class="more"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></button>
+        </div>
+      </div>
+      <div class="photo-footer">
+        <img id="photoMini" alt="Current photo">
+        <div class="photo-bar">
+          <button id="photoShare" class="glass" aria-label="Share original photo"><svg viewBox="0 0 24 24"><path d="M8 9H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V10a1 1 0 0 0-1-1h-3M12 15V2m-4 4 4-4 4 4"/></svg></button>
+          <div class="glass photo-tools">
+            <button id="photoHeart" aria-label="Favorite" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 21C9 18.5 2 13 2 8a5.3 5.3 0 0 1 10-2.4A5.3 5.3 0 0 1 22 8c0 5-7 10.5-10 13Z"/></svg></button>
+            <button id="photoInfo" aria-label="Information"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M10.5 11H12v5h1.5M10.5 16h2M12 7.4v.3" stroke-width="2.2"/></svg></button>
+            <button id="photoEdit" aria-label="Adjust brightness"><svg viewBox="0 0 24 24"><path d="M3 6h3m4 0h11M3 12h11m4 0h3M3 18h5m4 0h9"/><circle cx="8" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="18" r="2"/></svg></button>
+          </div>
+          <button id="photoTrash" class="glass" aria-label="Remove preview"><svg viewBox="0 0 24 24"><path d="M3 5h18M9 5V3h6v2M5 5l1 15q0 1 2 1h8q2 0 2-1l1-15M10 9v8m4-8v8"/></svg></button>
+        </div>
+      </div>
+      <div id="photoPanel" class="glass" hidden>
+        <div id="details" role="status" hidden></div>
+        <label id="adjust" hidden>Brightness <input type="range" min="65" max="135" value="100"></label>
+        <button id="savePhoto" hidden>Download original</button>
+        <button id="removePhoto" hidden>Remove from Pass</button>
+        <button id="closePanel">Done</button>
+      </div>
+    </div>
+    <span id="dot" aria-hidden="true"></span>
+<div class="shade"></div>
+<div class="grid" id="grid" aria-hidden="true"><i class="v1"></i><i class="v2"></i><i class="h1"></i><i class="h2"></i></div>
+<header class="topbar">
+  <button class="icon-btn" disabled aria-pressed="false" id="flash" aria-label="Toggle flash" title="Toggle flash">
+    <svg viewBox="0 0 24 24"><path d="M13 2 5 13h6l-1 9 9-12h-6z"/></svg>
+  </button>
+  <button class="icon-btn" id="live" aria-label="Toggle live photo">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M8 9.5a5 5 0 0 1 7.8-.4M16 14.5a5 5 0 0 1-7.8.4"/><path d="m15 6.9 1.3 2.3-2.6.2M9 17.1l-1.3-2.3 2.6-.2"/><path d="M5 5 19 19" stroke-width="2.4"/></svg>
+  </button>
+  <div class="ev">0.0<small>EV</small></div>
+  <button class="icon-btn" id="night" aria-label="Night mode auto">
+    <svg viewBox="0 0 24 24"><path d="M20.2 14.2A8.5 8.5 0 0 1 9.8 3.8 8.7 8.7 0 1 0 20.2 14.2Z" fill="#fff" stroke="none"/><path d="m18 5 .8 1.8 1.8.8-1.8.8L18 10l-.8-1.6-1.8-.8 1.8-.8z" fill="#fff" stroke="none"/></svg>
+  </button>
+</header>
+<span class="status" id="status" aria-live="polite"></span>
+<div class="zoom" id="zoom">
+  <button data-zoom="0.5" aria-label="0.5 times zoom">.5</button>
+  <button data-zoom="1" class="active" aria-label="1 times zoom">1x</button>
+  <button data-zoom="2" aria-label="2 times zoom">2</button>
+  <button data-zoom="5" aria-label="5 times zoom">5</button>
+</div>
+<div class="controls">
+  <button class="side-control left" id="portrait" aria-label="Toggle grid">ƒ</button>
+  <button class="shutter" id="capture" aria-label="Take photo"></button>
+  <button class="side-control right" id="cameraTools" aria-label="Camera controls"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="1.8"/><circle cx="12" cy="6" r="1.8"/><circle cx="18" cy="6" r="1.8"/><circle cx="6" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="18" cy="12" r="1.8"/><circle cx="6" cy="18" r="1.8"/><circle cx="12" cy="18" r="1.8"/><circle cx="18" cy="18" r="1.8"/></svg></button>
+</div>
+<footer class="bottombar">
+  <button class="thumb" id="thumbnail" aria-label="Open latest photo"><span>▧</span></button>
+  <nav class="modes"><span data-mode="VIDEO">VIDEO</span><span class="active" data-mode="PHOTO">PHOTO</span><span data-mode="SIRI">SIRI</span></nav>
+  <button class="flip" id="switchCamera" aria-label="Switch camera">
+    <img src="assets/camera-switch-icon.png" alt="" aria-hidden="true">
+  </button>
+</footer>
+    <div id="options" hidden>
+      <button id="plate">Set background</button>
+      <button id="choose">Choose photo</button>
+    </div>
+    <input id="photoInput" type="file" accept="image/*" hidden>
+    <input id="emptyInput" type="file" accept="image/*" capture="environment" hidden>
+    <input id="cameraInput" type="file" accept="image/*" capture="environment" hidden>
+  </main>
+<main id="homeScreen" hidden>
+  <img src="home.png" loading="lazy" alt="Home screen" draggable="false">
+  <button id="openCalculator" aria-label="Calculator"></button>
+  <button id="openCamera" aria-label="Camera"></button>
+</main>
+<button id="homeButton" hidden aria-label="Return to Home Screen"></button>
+<section id="calc" hidden><output>0</output><div id="keys"></div></section>
+<img id="wallpaper" hidden draggable="false" alt="Screenshot background">
+<aside id="screens" hidden aria-label="Magician background">
+  <div>
+    <button id="pasteScreen">Paste screenshot</button>
+    <button id="pickScreen">Photos</button>
+    <button id="useCalc">Calculator</button>
+  </div>
+  <small id="screenHint" role="status">Copy a screenshot first. Hold the top of the screen to change it.</small>
+  <input hidden id="screenFile" type="file" accept="image/*">
+</aside>
+<img id="piece" draggable="false" hidden alt="Movable object">
+<div id="saveNotice" role="status" hidden></div>
+<script src="aurakit.js"></script>
+<script src="background.js?v=blend1"></script>
+<script src="vendor/matter-0.20.0.min.js"></script>
+<script src="motion.js?v=solo1"></script>
+<script src="save.js?v=volume1"></script>
+<script src="pass.js?v=toolbar1"></script>
+<script src="camera.js?v=volume1"></script>
+</body></html>
